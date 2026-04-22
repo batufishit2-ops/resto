@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resto Nataken</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FDF6EC;
+    --warm: #F5E6C8;
+    --brown: #4A2C0A;
+    --amber: #C97D2E;
+    --amber-light: #E8A94A;
+    --text: #2D1A06;
+    --muted: #8B6B3D;
+    --green: #2E7D52;
+    --red: #C0392B;
+    --white: #FFFFFF;
+    --shadow: 0 4px 24px rgba(74,44,10,0.10);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--brown);
+    padding: 28px 20px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C97D2E' fill-opacity='0.12'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.6;
+  }
+  .header-badge {
+    display: inline-block;
+    background: var(--amber);
+    color: var(--white);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--white);
+    letter-spacing: 0.5px;
+    position: relative;
+  }
+  .header p {
+    color: rgba(255,255,255,0.65);
+    font-size: 13px;
+    margin-top: 6px;
+    position: relative;
+  }
+  .table-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--amber);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-top: 14px;
+    position: relative;
+  }
+
+  /* CART FLOATING */
+  .cart-fab {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    background: var(--brown);
+    color: var(--white);
+    border: none;
+    border-radius: 50px;
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 8px 32px rgba(74,44,10,0.35);
+    z-index: 100;
+    transition: all 0.2s;
+    transform: translateY(0);
+  }
+  .cart-fab:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(74,44,10,0.4); }
+  .cart-fab.hidden { transform: translateY(120px); }
+  .cart-fab .badge {
+    background: var(--amber-light);
+    color: var(--brown);
+    border-radius: 50%;
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+
+  /* CATEGORY TABS */
+  .category-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 16px 16px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .category-tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: 1.5px solid var(--amber);
+    background: transparent;
+    color: var(--amber);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .tab.active {
+    background: var(--amber);
+    color: var(--white);
+  }
+
+  /* MENU SECTION */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--brown);
+    padding: 22px 16px 10px;
+  }
+
+  .menu-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 16px 100px;
+  }
+
+  .menu-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s;
+    animation: fadeUp 0.3s ease both;
+  }
+  .menu-card:hover { transform: translateY(-2px); }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .menu-emoji {
+    width: 72px; height: 72px;
+    border-radius: 12px;
+    background: var(--warm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    flex-shrink: 0;
+  }
+
+  .menu-info { flex: 1; }
+  .menu-name {
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .menu-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+  .menu-price {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--amber);
+  }
+
+  .qty-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .qty-btn {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid var(--amber);
+    background: transparent;
+    color: var(--amber);
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    line-height: 1;
+  }
+  .qty-btn:hover { background: var(--amber); color: var(--white); }
+  .qty-btn.add { background: var(--amber); color: var(--white); }
+  .qty-num {
+    font-weight: 600;
+    font-size: 15px;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(45,26,6,0.5);
+    z-index: 200;
+    display: flex; align-items: flex-end;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--white);
+    border-radius: 24px 24px 0 0;
+    padding: 24px 20px 36px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: #DDD;
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--brown);
+    margin-bottom: 18px;
+  }
+
+  .cart-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--warm);
+  }
+  .cart-item-left { display: flex; align-items: center; gap: 10px; }
+  .cart-item-emoji { font-size: 24px; }
+  .cart-item-name { font-weight: 500; font-size: 14px; }
+  .cart-item-price { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .cart-item-qty {
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .order-note {
+    background: var(--warm);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 16px 0;
+  }
+  .order-note label {
+    font-size: 13px; font-weight: 500; color: var(--brown);
+    display: block; margin-bottom: 6px;
+  }
+  .order-note textarea {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    resize: none;
+    outline: none;
+    color: var(--text);
+  }
+
+  .order-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0 18px;
+  }
+  .order-total span:first-child { font-size: 14px; color: var(--muted); }
+  .order-total span:last-child { font-size: 20px; font-weight: 700; color: var(--brown); }
+
+  .btn-order {
+    width: 100%;
+    background: var(--brown);
+    color: var(--white);
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-order:hover { background: var(--amber); }
+
+  /* PAYMENT MODAL */
+  .payment-step { display: none; }
+  .payment-step.active { display: block; }
+
+  .payment-methods { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+  .payment-method {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px;
+    border: 2px solid var(--warm);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .payment-method:hover, .payment-method.selected {
+    border-color: var(--amber);
+    background: #FFF8EE;
+  }
+  .payment-method-icon { font-size: 24px; }
+  .payment-method-name { font-weight: 500; font-size: 14px; }
+  .payment-method-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .qris-display {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .qris-box {
+    display: inline-block;
+    background: var(--white);
+    border: 3px solid var(--brown);
+    border-radius: 16px;
+    padding: 16px;
+    margin: 12px auto;
+  }
+  .qris-box svg { display: block; }
+  .qris-amount {
+    font-size: 22px; font-weight: 700; color: var(--brown);
+    margin: 12px 0 4px;
+  }
+  .qris-hint { font-size: 12px; color: var(--muted); }
+
+  .btn-back {
+    background: transparent;
+    border: 1.5px solid var(--brown);
+    color: var(--brown);
+    border-radius: 12px;
+    padding: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .success-screen {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .success-icon { font-size: 64px; margin-bottom: 16px; animation: pop 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+  .success-screen h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px; color: var(--green); margin-bottom: 8px;
+  }
+  .success-screen p { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+  .order-number {
+    background: var(--warm); border-radius: 12px;
+    padding: 14px; margin-bottom: 20px;
+    font-size: 13px; color: var(--muted);
+  }
+  .order-number span { font-size: 28px; font-weight: 700; color: var(--brown); display: block; }
+
+  /* QR SECTION */
+  .qr-section {
+    background: var(--brown);
+    margin: 16px;
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    color: var(--white);
+  }
+  .qr-section p { font-size: 12px; opacity: 0.7; margin-bottom: 12px; }
+  .qr-section h3 { font-family: 'Playfair Display', serif; font-size: 16px; margin-bottom: 14px; }
+  #qrcode-container {
+    background: var(--white);
+    display: inline-block;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .qr-url { font-size: 11px; opacity: 0.6; word-break: break-all; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-badge">✦ Scan & Order ✦</div>
+  <h1>Resto Nataken</h1>
+  <p>Masakan rumahan yang hangat & lezat</p>
+  <div class="table-badge">🪑 Meja Nomor 3</div>
+</div>
+
+<!-- QR SECTION -->
+<div class="qr-section">
+  <p>Bagikan ke meja lain</p>
+  <h3>QR Code Menu Ini</h3>
+  <div id="qrcode-container">
+    <canvas id="qrCanvas" width="120" height="120"></canvas>
+  </div>
+  <div class="qr-url" id="qrUrl"></div>
+</div>
+
+<!-- CATEGORY TABS -->
+<div class="category-tabs">
+  <button class="tab active" onclick="filterCategory('semua')">🍽️ Semua</button>
+  <button class="tab" onclick="filterCategory('nasi')">🍚 Nasi</button>
+  <button class="tab" onclick="filterCategory('lauk')">🍗 Lauk</button>
+  <button class="tab" onclick="filterCategory('sayur')">🥬 Sayur</button>
+  <button class="tab" onclick="filterCategory('minuman')">🥤 Minuman</button>
+</div>
+
+<h2 class="section-title">Menu Hari Ini</h2>
+
+<div class="menu-grid" id="menuGrid"></div>
+
+<!-- CART FAB -->
+<button class="cart-fab hidden" id="cartFab" onclick="openCart()">
+  🛒 <span id="cartLabel">Lihat Pesanan</span>
+  <span class="badge" id="cartCount">0</span>
+</button>
+
+<!-- CART MODAL -->
+<div class="modal-overlay" id="cartModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+
+    <!-- Step 1: Cart -->
+    <div class="payment-step active" id="step-cart">
+      <h2 class="modal-title">Pesanan Kamu</h2>
+      <div id="cartItems"></div>
+      <div class="order-note">
+        <label>📝 Catatan untuk dapur</label>
+        <textarea id="orderNote" rows="2" placeholder="Contoh: kurangi pedas, tanpa bawang..."></textarea>
+      </div>
+      <div class="order-total">
+        <span>Total</span>
+        <span id="cartTotal">Rp 0</span>
+      </div>
+      <button class="btn-order" onclick="goToPayment()">Lanjut ke Pembayaran →</button>
+    </div>
+
+    <!-- Step 2: Pilih Metode -->
+    <div class="payment-step" id="step-method">
+      <h2 class="modal-title">Pilih Pembayaran</h2>
+      <div class="payment-methods">
+        <div class="payment-method selected" onclick="selectMethod(this,'qris')">
+          <span class="payment-method-icon">📱</span>
+          <div>
+            <div class="payment-method-name">QRIS</div>
+            <div class="payment-method-desc">GoPay, OVO, Dana, ShopeePay, dll</div>
+          </div>
+        </div>
+        <div class="payment-method" onclick="selectMethod(this,'transfer')">
+          <span class="payment-method-icon">🏦</span>
+          <div>
+            <div class="payment-method-name">Transfer Bank</div>
+            <div class="payment-method-desc">BCA, BNI, BRI, Mandiri</div>
+          </div>
+        </div>
+        <div class="payment-method" onclick="selectMethod(this,'tunai')">
+          <span class="payment-method-icon">💵</span>
+          <div>
+            <div class="payment-method-name">Tunai</div>
+            <div class="payment-method-desc">Bayar langsung ke kasir</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-order" onclick="processPayment()">Bayar Sekarang</button>
+      <button class="btn-back" onclick="goStep('cart')">← Kembali</button>
+    </div>
+
+    <!-- Step 3: QRIS Display -->
+    <div class="payment-step" id="step-qris">
+      <div class="qris-display">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Scan untuk membayar</div>
+        <div class="qris-box">
+          <!-- Demo QRIS QR -->
+          <svg width="160" height="160" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">
+            <rect width="21" height="21" fill="white"/>
+            <!-- Finder patterns -->
+            <rect x="0" y="0" width="7" height="7" fill="#4A2C0A"/>
+            <rect x="1" y="1" width="5" height="5" fill="white"/>
+            <rect x="2" y="2" width="3" height="3" fill="#4A2C0A"/>
+            <rect x="14" y="0" width="7" height="7" fill="#4A2C0A"/>
+            <rect x="15" y="1" width="5" height="5" fill="white"/>
+            <rect x="16" y="2" width="3" height="3" fill="#4A2C0A"/>
+            <rect x="0" y="14" width="7" height="7" fill="#4A2C0A"/>
+            <rect x="1" y="15" width="5" height="5" fill="white"/>
+            <rect x="2" y="16" width="3" height="3" fill="#4A2C0A"/>
+            <!-- Data modules (decorative) -->
+            <rect x="8" y="0" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="10" y="0" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="12" y="0" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="9" y="1" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="11" y="1" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="8" y="2" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="12" y="2" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="9" y="3" width="1" height="2" fill="#4A2C0A"/>
+            <rect x="11" y="4" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="8" y="5" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="11" y="6" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="0" y="8" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="2" y="8" width="3" height="1" fill="#4A2C0A"/>
+            <rect x="7" y="8" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="9" y="8" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="13" y="8" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="17" y="8" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="20" y="8" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="0" y="9" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="4" y="9" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="7" y="9" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="11" y="9" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="14" y="9" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="16" y="9" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="19" y="9" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="1" y="10" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="3" y="10" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="8" y="10" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="10" y="10" width="3" height="1" fill="#4A2C0A"/>
+            <rect x="15" y="10" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="18" y="10" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="0" y="11" width="3" height="1" fill="#4A2C0A"/>
+            <rect x="5" y="11" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="8" y="11" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="12" y="11" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="14" y="11" width="3" height="1" fill="#4A2C0A"/>
+            <rect x="19" y="11" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="2" y="12" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="4" y="12" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="7" y="12" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="9" y="12" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="13" y="12" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="17" y="12" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="20" y="12" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="8" y="14" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="11" y="14" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="13" y="14" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="17" y="14" width="3" height="1" fill="#4A2C0A"/>
+            <rect x="9" y="15" width="3" height="1" fill="#4A2C0A"/>
+            <rect x="14" y="15" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="16" y="15" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="20" y="15" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="8" y="16" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="11" y="16" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="15" y="16" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="18" y="16" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="9" y="17" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="12" y="17" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="14" y="17" width="3" height="1" fill="#4A2C0A"/>
+            <rect x="19" y="17" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="8" y="18" width="3" height="1" fill="#4A2C0A"/>
+            <rect x="13" y="18" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="17" y="18" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="20" y="18" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="9" y="19" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="13" y="19" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="16" y="19" width="2" height="1" fill="#4A2C0A"/>
+            <rect x="8" y="20" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="11" y="20" width="3" height="1" fill="#4A2C0A"/>
+            <rect x="15" y="20" width="1" height="1" fill="#4A2C0A"/>
+            <rect x="18" y="20" width="3" height="1" fill="#4A2C0A"/>
+          </svg>
+        </div>
+        <div class="qris-amount" id="qrisAmount">Rp 0</div>
+        <div class="qris-hint">⚠️ Ini adalah tampilan demo. QRIS asli akan muncul setelah integrasi Midtrans aktif.</div>
+        <div style="margin-top:16px;font-size:12px;color:var(--muted)">Setelah bayar, klik tombol di bawah</div>
+      </div>
+      <button class="btn-order" onclick="confirmPayment()" style="margin-top:8px">✓ Konfirmasi Pembayaran</button>
+      <button class="btn-back" onclick="goStep('method')">← Ganti Metode</button>
+    </div>
+
+    <!-- Step 4: Sukses -->
+    <div class="payment-step" id="step-success">
+      <div class="success-screen">
+        <div class="success-icon">✅</div>
+        <h2>Pesanan Diterima!</h2>
+        <p>Pesananmu sedang diproses oleh dapur</p>
+        <div class="order-number">
+          Nomor Pesanan
+          <span id="orderNum">#0001</span>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:20px">Estimasi siap: <strong>15–20 menit</strong></p>
+        <button class="btn-order" onclick="resetOrder()">🍽️ Pesan Lagi</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const menuData = [
+  { id:1, name:'Nasi Goreng Spesial', desc:'Nasi goreng dengan telur, ayam, dan acar', price:18000, cat:'nasi', emoji:'🍳' },
+  { id:2, name:'Nasi Uduk Komplit', desc:'Nasi uduk dengan lauk lengkap pilihan', price:22000, cat:'nasi', emoji:'🍚' },
+  { id:3, name:'Nasi Kuning', desc:'Nasi kuning khas Jawa dengan serundeng', price:20000, cat:'nasi', emoji:'🌾' },
+  { id:4, name:'Ayam Goreng Kremes', desc:'Ayam goreng renyah dengan kremes gurih', price:25000, cat:'lauk', emoji:'🍗' },
+  { id:5, name:'Tempe Orek', desc:'Tempe goreng manis pedas ala rumahan', price:10000, cat:'lauk', emoji:'🟫' },
+  { id:6, name:'Ikan Bakar Kecap', desc:'Ikan nila bakar bumbu kecap manis', price:28000, cat:'lauk', emoji:'🐟' },
+  { id:7, name:'Sayur Lodeh', desc:'Sayur lodeh santan dengan labu & kacang', price:12000, cat:'sayur', emoji:'🥬' },
+  { id:8, name:'Tumis Kangkung', desc:'Kangkung segar tumis bawang & cabai', price:10000, cat:'sayur', emoji:'🌿' },
+  { id:9, name:'Es Teh Manis', desc:'Teh manis segar dengan es batu', price:5000, cat:'minuman', emoji:'🧋' },
+  { id:10, name:'Jus Jeruk Segar', desc:'Jeruk peras fresh tanpa pengawet', price:12000, cat:'minuman', emoji:'🍊' },
+  { id:11, name:'Air Mineral', desc:'Air mineral botol 600ml', price:4000, cat:'minuman', emoji:'💧' },
+];
+
+let cart = {};
+let selectedMethod = 'qris';
+let currentCategory = 'semua';
+
+function formatRp(n) {
+  return 'Rp ' + n.toLocaleString('id-ID');
+}
+
+function renderMenu(cat) {
+  const grid = document.getElementById('menuGrid');
+  const filtered = cat === 'semua' ? menuData : menuData.filter(m => m.cat === cat);
+  grid.innerHTML = filtered.map((m, i) => `
+    <div class="menu-card" style="animation-delay:${i*0.05}s">
+      <div class="menu-emoji">${m.emoji}</div>
+      <div class="menu-info">
+        <div class="menu-name">${m.name}</div>
+        <div class="menu-desc">${m.desc}</div>
+        <div class="menu-price">${formatRp(m.price)}</div>
+      </div>
+      <div class="qty-control">
+        ${(cart[m.id]||0) > 0 ? `
+          <button class="qty-btn" onclick="updateCart(${m.id},-1)">−</button>
+          <span class="qty-num">${cart[m.id]}</span>
+        ` : ''}
+        <button class="qty-btn add" onclick="updateCart(${m.id},1)">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCategory(cat) {
+  currentCategory = cat;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  renderMenu(cat);
+}
+
+function updateCart(id, delta) {
+  cart[id] = (cart[id] || 0) + delta;
+  if (cart[id] <= 0) delete cart[id];
+  renderMenu(currentCategory);
+  updateFab();
+}
+
+function updateFab() {
+  const total = Object.keys(cart).length;
+  const fab = document.getElementById('cartFab');
+  const count = document.getElementById('cartCount');
+  const totalItems = Object.values(cart).reduce((a,b)=>a+b,0);
+  count.textContent = totalItems;
+  if (total > 0) fab.classList.remove('hidden');
+  else fab.classList.add('hidden');
+}
+
+function getCartTotal() {
+  return Object.entries(cart).reduce((sum,[id,qty]) => {
+    const item = menuData.find(m => m.id == id);
+    return sum + (item ? item.price * qty : 0);
+  }, 0);
+}
+
+function openCart() {
+  goStep('cart');
+  renderCartItems();
+  document.getElementById('cartModal').classList.add('open');
+}
+
+function closeCart() {
+  document.getElementById('cartModal').classList.remove('open');
+}
+
+function renderCartItems() {
+  const container = document.getElementById('cartItems');
+  const items = Object.entries(cart);
+  if (items.length === 0) {
+    container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px">Belum ada item</p>';
+    return;
+  }
+  container.innerHTML = items.map(([id,qty]) => {
+    const item = menuData.find(m => m.id == id);
+    return `
+      <div class="cart-item">
+        <div class="cart-item-left">
+          <span class="cart-item-emoji">${item.emoji}</span>
+          <div>
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-price">${formatRp(item.price)} × ${qty}</div>
+          </div>
+        </div>
+        <div class="cart-item-qty">
+          <button class="qty-btn" onclick="updateCartModal(${item.id},-1)" style="width:26px;height:26px;font-size:16px">−</button>
+          <span class="qty-num">${qty}</span>
+          <button class="qty-btn add" onclick="updateCartModal(${item.id},1)" style="width:26px;height:26px;font-size:16px">+</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('cartTotal').textContent = formatRp(getCartTotal());
+}
+
+function updateCartModal(id, delta) {
+  cart[id] = (cart[id] || 0) + delta;
+  if (cart[id] <= 0) delete cart[id];
+  renderCartItems();
+  updateFab();
+  renderMenu(currentCategory);
+}
+
+function goToPayment() {
+  if (Object.keys(cart).length === 0) return;
+  goStep('method');
+}
+
+function goStep(step) {
+  document.querySelectorAll('.payment-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + step).classList.add('active');
+}
+
+function selectMethod(el, method) {
+  document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedMethod = method;
+}
+
+function processPayment() {
+  if (selectedMethod === 'qris') {
+    document.getElementById('qrisAmount').textContent = formatRp(getCartTotal());
+    goStep('qris');
+  } else if (selectedMethod === 'tunai') {
+    confirmPayment();
+  } else {
+    confirmPayment();
+  }
+}
+
+function confirmPayment() {
+  const num = '#' + String(Math.floor(Math.random()*9000)+1000);
+  document.getElementById('orderNum').textContent = num;
+  goStep('success');
+}
+
+function resetOrder() {
+  cart = {};
+  updateFab();
+  renderMenu(currentCategory);
+  closeCart();
+}
+
+// Close modal on overlay click
+document.getElementById('cartModal').addEventListener('click', function(e) {
+  if (e.target === this) closeCart();
+});
+
+// Simple QR code generator (matrix-based)
+function generateSimpleQR(text, canvas) {
+  const ctx = canvas.getContext('2d');
+  const size = canvas.width;
+  const url = text.substring(0, 50);
+  // Create a simple visual representation
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#4A2C0A';
+  
+  const cell = Math.floor(size / 21);
+  
+  // Draw finder pattern top-left
+  const drawFinder = (x, y) => {
+    ctx.fillRect(x*cell, y*cell, 7*cell, 7*cell);
+    ctx.fillStyle = 'white';
+    ctx.fillRect((x+1)*cell, (y+1)*cell, 5*cell, 5*cell);
+    ctx.fillStyle = '#4A2C0A';
+    ctx.fillRect((x+2)*cell, (y+2)*cell, 3*cell, 3*cell);
+  };
+  
+  drawFinder(0, 0);
+  drawFinder(14, 0);
+  drawFinder(0, 14);
+  
+  // Random-ish data modules based on URL hash
+  let hash = 0;
+  for (let c of url) hash = ((hash << 5) - hash) + c.charCodeAt(0);
+  
+  for (let r = 0; r < 21; r++) {
+    for (let c = 0; c < 21; c++) {
+      if ((r < 8 && c < 8) || (r < 8 && c > 12) || (r > 12 && c < 8)) continue;
+      const bit = (hash ^ (r * 31 + c * 17)) & 1;
+      if (bit) {
+        ctx.fillStyle = '#4A2C0A';
+        ctx.fillRect(c*cell, r*cell, cell, cell);
+      }
+    }
+  }
+}
+
+// Init
+const pageUrl = window.location.href || 'https://restonataken.com/menu?meja=3';
+document.getElementById('qrUrl').textContent = pageUrl;
+generateSimpleQR(pageUrl, document.getElementById('qrCanvas'));
+renderMenu('semua');
+</script>
+</body>
+</html>
